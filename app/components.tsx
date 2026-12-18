@@ -35,12 +35,12 @@ const SIDEBAR_SCROLL_KEY = 'morrow-supply-sidebar-scroll'
 
 export function Button({ children, variant = 'secondary', className = '', ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'secondary' | 'quiet' | 'danger' }) {
   const styles = {
-    primary: 'border-emerald-900 bg-emerald-900 text-white shadow-sm hover:bg-emerald-950',
-    secondary: 'border-slate-200 bg-white text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50',
-    quiet: 'border-transparent bg-transparent text-slate-600 hover:bg-slate-100',
+    primary: 'border-[#203b2e] bg-[#203b2e] text-white shadow-sm hover:border-[#14291f] hover:bg-[#14291f]',
+    secondary: 'border-[#ded9cf] bg-[#fbfaf6] text-slate-700 shadow-sm hover:border-[#bdb7aa] hover:bg-white',
+    quiet: 'border-transparent bg-transparent text-slate-600 hover:bg-[#eeece5]',
     danger: 'border-rose-700 bg-rose-700 text-white hover:bg-rose-800',
   }
-  return <button className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`} {...props}>{children}</button>
+  return <button className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${styles[variant]} ${className}`} {...props}>{children}</button>
 }
 
 export function Sidebar({ active, onNavigate, mobileOpen, onClose, onHelp, ownerName, attentionCount }: {
@@ -70,7 +70,7 @@ export function Sidebar({ active, onNavigate, mobileOpen, onClose, onHelp, owner
 
   return <>
     {mobileOpen && <button className="fixed inset-0 z-30 bg-slate-950/40 lg:hidden" aria-label="Close navigation" onClick={onClose} />}
-    <aside className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col bg-[#182f28] px-4 py-5 text-white transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+    <aside className={`fixed inset-y-0 left-0 z-40 flex w-[264px] flex-col bg-[#172a21] px-4 py-5 text-white transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       <button className="mb-6 flex items-center gap-3 rounded-xl px-2 py-2 text-left hover:bg-white/5" onClick={() => navigate('Settings')}>
         <span className="flex h-[60px] min-w-0 flex-1 items-center px-1.5">
           <img src="/morrow-supply-logo.png" alt="Morrow Supply" className="w-full object-contain" />
@@ -83,10 +83,10 @@ export function Sidebar({ active, onNavigate, mobileOpen, onClose, onHelp, owner
       </div>
       <nav ref={navigationRef} className="sidebar-navigation min-h-0 flex-1 space-y-7 overflow-y-auto" aria-label="Store management" onScroll={(event) => window.sessionStorage.setItem(SIDEBAR_SCROLL_KEY, String(event.currentTarget.scrollTop))}>
         {navigation.map((group) => <section key={group.name}>
-          <h2 className="mb-2 px-3 text-[11px] font-bold tracking-[0.12em] text-emerald-100/45">{group.name}</h2>
-          <div className="space-y-1">
+          <h2 className="mb-2 px-3 text-xs font-bold tracking-[0.14em] text-emerald-100/60">{group.name}</h2>
+          <div className="space-y-1.5">
             {group.links.map(({ label, icon: Icon }) => <button key={label} aria-label={label} onClick={() => navigate(label)} aria-current={active === label ? 'page' : undefined}
-              className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-[14px] font-medium transition-colors ${active === label ? 'bg-[#315144] text-white shadow-sm' : 'text-emerald-50/70 hover:bg-white/5 hover:text-white'}`}>
+              className={`flex min-h-11 w-full items-center gap-3 rounded-lg border-l-2 px-3 text-left text-[15px] font-medium transition-colors ${active === label ? 'border-[#d7e5b3] bg-[#d7e5b3] text-[#21372b] shadow-sm' : 'border-transparent text-emerald-50/75 hover:bg-white/[0.07] hover:text-white'}`}>
               <Icon size={18} strokeWidth={1.8} /><span>{label}</span>
               {label === 'Orders' && <span className="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[11px]">{attentionCount}</span>}
             </button>)}
@@ -94,7 +94,7 @@ export function Sidebar({ active, onNavigate, mobileOpen, onClose, onHelp, owner
         </section>)}
       </nav>
       <div className="mt-4 border-t border-white/10 pt-4">
-        <button onClick={() => navigate('Settings')} className={`flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium ${active === 'Settings' ? 'bg-[#315144] text-white' : 'text-emerald-50/70 hover:bg-white/5'}`}><Settings size={18} />Settings</button>
+        <button onClick={() => navigate('Settings')} className={`flex min-h-11 w-full items-center gap-3 rounded-lg border-l-2 px-3 text-sm font-medium ${active === 'Settings' ? 'border-[#d7e5b3] bg-[#d7e5b3] text-[#21372b]' : 'border-transparent text-emerald-50/75 hover:bg-white/[0.07]'}`}><Settings size={18} />Settings</button>
         <button onClick={() => { onHelp(); onClose() }} className="mt-1 flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-left text-sm font-medium text-emerald-50/70 hover:bg-white/5"><CircleHelp size={18} />Help & guides</button>
         <div className="mt-4 flex items-center gap-3 border-t border-white/10 px-2 pt-4">
           <span className="grid size-9 place-items-center rounded-full bg-[#dce9df] text-[#315343]"><Users size={16} /></span>
@@ -138,10 +138,10 @@ export function Topbar({ section, storeName, ownerName, ownerEmail, search, setS
     }
   }, [profileOpen])
 
-  return <header className="sticky top-0 z-20 flex h-[68px] items-center gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur md:px-8">
+  return <header className="sticky top-0 z-20 flex h-[68px] items-center gap-3 border-b border-[#ded9cf] bg-[#f2efe8]/95 px-4 backdrop-blur md:px-8">
     <button className="mr-1 rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={onMenu} aria-label="Open navigation"><Menu size={21} /></button>
     <div className="hidden min-w-0 items-center gap-2 text-sm sm:flex"><span className="max-w-40 truncate text-slate-500">{storeName}</span><ChevronRight size={15} className="text-slate-300" /><strong className="text-slate-800">{section}</strong></div>
-    <label className="ml-auto flex h-10 min-w-0 max-w-[390px] flex-1 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-slate-400 focus-within:border-emerald-700 focus-within:bg-white">
+    <label className="ml-auto flex h-10 min-w-0 max-w-[390px] flex-1 items-center gap-2 rounded-lg border border-[#ded9cf] bg-[#fbfaf6] px-3 text-slate-400 focus-within:border-emerald-700 focus-within:bg-white">
       <Search size={17} /><input className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={`Search ${section.toLowerCase()}...`} aria-label={`Search ${section.toLowerCase()}`} />
       {search && <button type="button" aria-label="Clear search" onClick={() => setSearch('')} className="rounded p-0.5 hover:bg-slate-100"><X size={15} /></button>}
     </label>
@@ -190,25 +190,25 @@ export function HelpDialog({ onClose, onNavigate }: { onClose: () => void; onNav
 }
 export function PageHeader({ eyebrow, title, description, children }: { eyebrow?: string; title: string; description: string; children?: ReactNode }) {
   return <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-    <div className="min-w-0"><p className="mb-2.5 text-xs font-bold tracking-[0.14em] text-emerald-800">{eyebrow ?? 'STORE MANAGEMENT'}</p><h1 className="text-3xl font-semibold leading-tight tracking-[-0.04em] text-slate-950 sm:text-[38px]">{title}</h1><p className="mt-2.5 max-w-2xl text-base leading-7 text-slate-500">{description}</p></div>
+    <div className="min-w-0"><p className="mb-3 text-xs font-bold tracking-[0.16em] text-emerald-900">{eyebrow ?? 'STORE MANAGEMENT'}</p><h1 className="font-editorial text-[38px] font-medium leading-[1.05] tracking-[-0.035em] text-[#20251f] sm:text-[48px]">{title}</h1><p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">{description}</p></div>
     {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
   </div>
 }
 
 export function Panel({ title, description, action, children, className = '' }: { title?: string; description?: string; action?: ReactNode; children: ReactNode; className?: string }) {
-  return <section className={`overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-[0_3px_14px_rgba(19,38,28,.035)] ${className}`}>
-    {(title || description || action) && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4.5 sm:px-6 sm:py-5">
-      <div>{title && <h2 className="text-[17px] font-semibold tracking-[-0.015em] text-slate-950">{title}</h2>}{description && <p className="mt-1.5 text-sm leading-5 text-slate-500">{description}</p>}</div>{action}
+  return <section className={`overflow-hidden rounded-[18px] border border-[#ded9cf] bg-[#fbfaf6] shadow-[0_5px_18px_rgba(43,38,27,.035)] ${className}`}>
+    {(title || description || action) && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e9e5dc] px-5 py-4.5 sm:px-6 sm:py-5">
+      <div>{title && <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#20251f]">{title}</h2>}{description && <p className="mt-1.5 text-sm leading-5 text-slate-600">{description}</p>}</div>{action}
     </div>}
     {children}
   </section>
 }
 
 export function MetricCard({ label, value, note, icon: Icon, tone = 'emerald' }: { label: string; value: string; note: string; icon: LucideIcon; tone?: 'emerald' | 'blue' | 'amber' | 'violet' }) {
-  const colors = { emerald: 'bg-emerald-50 text-emerald-900 ring-emerald-900/5', blue: 'bg-sky-50 text-sky-900 ring-sky-900/5', amber: 'bg-amber-50 text-amber-900 ring-amber-900/5', violet: 'bg-violet-50 text-violet-900 ring-violet-900/5' }
-  return <article className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-[0_3px_14px_rgba(19,38,28,.035)] transition-shadow duration-200 hover:shadow-[0_8px_24px_rgba(19,38,28,.07)] sm:p-6">
-    <div className="flex items-center justify-between gap-3"><span className="text-[15px] font-medium text-slate-500">{label}</span><span className={`grid size-11 place-items-center rounded-2xl ring-1 ring-inset ${colors[tone]}`}><Icon size={20} strokeWidth={1.8} /></span></div>
-    <strong className="mt-5 block truncate text-[30px] font-semibold tracking-[-0.035em] text-slate-950 tabular-nums sm:text-[34px]">{value}</strong><span className="mt-1.5 block text-sm text-slate-500">{note}</span>
+  const colors = { emerald: 'bg-[#eaf0e5] text-[#31513e] ring-[#31513e]/10', blue: 'bg-[#ebefeb] text-[#455950] ring-[#455950]/10', amber: 'bg-[#f3ecdd] text-[#786342] ring-[#786342]/10', violet: 'bg-[#f0ece5] text-[#695c48] ring-[#695c48]/10' }
+  return <article className="rounded-[18px] border border-[#ded9cf] bg-[#fbfaf6] p-5 shadow-[0_4px_16px_rgba(43,38,27,.03)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#c9c4b8] hover:shadow-[0_10px_26px_rgba(43,38,27,.07)] sm:p-6">
+    <div className="flex items-center justify-between gap-3"><span className="text-xs font-semibold uppercase tracking-[0.1em] text-slate-600">{label}</span><span className={`grid size-10 place-items-center rounded-xl ring-1 ring-inset ${colors[tone]}`}><Icon size={19} strokeWidth={1.8} /></span></div>
+    <strong className="font-editorial mt-4 block truncate text-[32px] font-medium leading-none tracking-[-0.035em] text-[#20251f] tabular-nums sm:text-[38px]">{value}</strong><span className="mt-2 block text-sm leading-5 text-slate-600">{note}</span>
   </article>
 }
 

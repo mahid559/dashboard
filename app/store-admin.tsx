@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
 import {
   ArrowDownRight, ArrowUpRight, BadgePercent, Banknote, Box, Boxes,
@@ -99,6 +99,117 @@ const createId = (prefix: string) => `${prefix}-${Date.now().toString(36)}-${Mat
 const localProductImage = (image?: string) =>
   !image || /^https?:\/\//i.test(image) ? PRODUCT_PLACEHOLDER_IMAGE : image
 
+type ProductArt = {
+  variant: 'tote' | 'throw' | 'pour-over' | 'carafe' | 'lamp' | 'bottle' | 'notebook' | 'runner' | 'clock'
+  background: string
+  object: string
+  detail: string
+}
+
+const productArt: Record<string, ProductArt> = {
+  'Stoneware Pour-over Set': { variant: 'pour-over', background: '#e8ede4', object: '#a5aa91', detail: '#5e6957' },
+  'Everyday Market Tote': { variant: 'tote', background: '#ede9df', object: '#bd805e', detail: '#684f3c' },
+  'Cloudline Knit Throw': { variant: 'throw', background: '#e8e4dc', object: '#c9baa1', detail: '#847862' },
+  'Ridge Glass Carafe': { variant: 'carafe', background: '#e3ece8', object: '#8fa89b', detail: '#607c6f' },
+  'Arc Table Lamp': { variant: 'lamp', background: '#eee8dc', object: '#bf9c64', detail: '#69543a' },
+  'Cedar + Fig Hand Wash': { variant: 'bottle', background: '#e8ece5', object: '#788f78', detail: '#405849' },
+  'Field Notes, Set of 3': { variant: 'notebook', background: '#e9e5db', object: '#bf7558', detail: '#705643' },
+  'Linen Table Runner': { variant: 'runner', background: '#ede8df', object: '#d2c5ad', detail: '#8e8067' },
+  'Brass Arc Wall Clock': { variant: 'clock', background: '#e9e5d9', object: '#b9975e', detail: '#725c39' },
+}
+
+const productArtByCategory: Record<string, ProductArt> = {
+  'Home & Living': productArt['Cloudline Knit Throw'],
+  Kitchen: productArt['Stoneware Pour-over Set'],
+  Accessories: productArt['Everyday Market Tote'],
+  Lighting: productArt['Arc Table Lamp'],
+  'Bath & Body': productArt['Cedar + Fig Hand Wash'],
+  Stationery: productArt['Field Notes, Set of 3'],
+}
+
+function ProductArtwork({ item, className = '', alt }: {
+  item: Pick<Product, 'id' | 'name' | 'category' | 'image'>
+  className?: string
+  alt?: string
+}) {
+  const image = localProductImage(item.image)
+  const id = useId().replace(/:/g, '')
+  if (image !== PRODUCT_PLACEHOLDER_IMAGE) return <img src={image} alt={alt ?? item.name} loading="lazy" className={`h-full w-full object-contain ${className}`} />
+
+  const art = productArt[item.name] ?? productArtByCategory[item.category] ?? productArt['Field Notes, Set of 3']
+  return <div role={alt === '' ? undefined : 'img'} aria-label={alt === '' ? undefined : alt ?? `${item.name} product illustration`} aria-hidden={alt === '' ? true : undefined} className={`relative overflow-hidden ${className}`} style={{ backgroundColor: art.background }}>
+    <svg viewBox="0 0 320 240" className="h-full w-full" aria-hidden="true">
+      <defs>
+        <linearGradient id={`${id}-glow`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity=".74" /><stop offset="1" stopColor={art.background} stopOpacity="0" /></linearGradient>
+        <linearGradient id={`${id}-object`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#fff" stopOpacity=".28" /><stop offset=".45" stopColor={art.object} /><stop offset="1" stopColor={art.detail} /></linearGradient>
+      </defs>
+      <rect width="320" height="240" fill={art.background} />
+      <circle cx="254" cy="33" r="118" fill={`url(#${id}-glow)`} />
+      <path d="M0 198c59-17 109-8 157 6 55 17 102 13 163-8v44H0z" fill="#ffffff" fillOpacity=".22" />
+      <ellipse cx="160" cy="203" rx="72" ry="12" fill="#26352b" fillOpacity=".1" />
+      {art.variant === 'tote' && <g>
+        <path d="M121 99V77c0-23 16-39 39-39s39 16 39 39v22" fill="none" stroke={art.detail} strokeWidth="9" strokeLinecap="round" />
+        <path d="M111 91h98l13 101c-39 17-85 17-124 0z" fill={`url(#${id}-object)`} />
+        <path d="M124 108v57m72-57v57" stroke="#fff" strokeOpacity=".22" strokeWidth="3" />
+        <rect x="149" y="130" width="22" height="17" rx="2" fill={art.detail} fillOpacity=".3" />
+      </g>}
+      {art.variant === 'throw' && <g>
+        <rect x="91" y="68" width="138" height="122" rx="8" fill={`url(#${id}-object)`} />
+        <path d="M106 68v122m19-122v122m19-122v122m19-122v122m19-122v122m19-122v122m19-122v122" stroke="#fff" strokeOpacity=".32" strokeWidth="3" />
+        <path d="M91 91h138M91 165h138" stroke={art.detail} strokeOpacity=".28" strokeWidth="3" />
+        <path d="M100 190v12m12-12v12m12-12v12m12-12v12m12-12v12m12-12v12m12-12v12m12-12v12m12-12v12m12-12v12" stroke={art.detail} strokeWidth="2" />
+      </g>}
+      {art.variant === 'pour-over' && <g>
+        <path d="M108 68h104l-20 61h-64z" fill={`url(#${id}-object)`} />
+        <path d="M119 85h82m-73 17h64m-57 17h50" stroke="#fff" strokeOpacity=".43" strokeWidth="3" />
+        <path d="M128 130h64l18 62H110z" fill="#c6bda8" />
+        <path d="M138 148h44v30h-44z" fill={art.detail} fillOpacity=".24" />
+        <path d="M117 192h94" stroke={art.detail} strokeOpacity=".55" strokeWidth="4" />
+      </g>}
+      {art.variant === 'carafe' && <g>
+        <path d="M140 47h40v29l17 16v89c0 11-9 19-20 19h-35c-11 0-20-8-20-19V92l18-16z" fill="#fff" fillOpacity=".42" stroke={art.detail} strokeOpacity=".7" strokeWidth="4" />
+        <path d="M126 132h71v45c0 8-7 14-15 14h-41c-8 0-15-6-15-14z" fill={art.object} fillOpacity=".75" />
+        <path d="M139 57h42m-50 52h57" stroke="#fff" strokeWidth="5" strokeLinecap="round" />
+        <path d="M145 99v27m31-27v27" stroke={art.detail} strokeOpacity=".4" strokeWidth="3" />
+      </g>}
+      {art.variant === 'lamp' && <g>
+        <path d="M112 84h96l-17 45h-62z" fill={`url(#${id}-object)`} />
+        <path d="M158 129v55m-28 8h56l-7 9h-42z" fill={art.detail} />
+        <path d="M157 129v55" stroke="#fff" strokeOpacity=".55" strokeWidth="3" />
+        <path d="M121 84h78" stroke="#fff" strokeOpacity=".52" strokeWidth="3" />
+      </g>}
+      {art.variant === 'bottle' && <g>
+        <path d="M144 61h32v22l13 14v94c0 7-6 13-13 13h-32c-7 0-13-6-13-13V97l13-14z" fill={`url(#${id}-object)`} />
+        <path d="M151 52h18v13h-18z" fill={art.detail} />
+        <path d="M160 52V42h29v7h-22" fill="none" stroke={art.detail} strokeWidth="5" strokeLinecap="round" />
+        <rect x="137" y="126" width="46" height="35" rx="3" fill="#f3efe4" fillOpacity=".83" />
+        <path d="M148 139h24m-20 8h16" stroke={art.detail} strokeOpacity=".65" strokeWidth="2" />
+      </g>}
+      {art.variant === 'notebook' && <g>
+        <path d="M104 84l102-17 20 119-103 17z" fill={art.detail} fillOpacity=".35" />
+        <path d="M93 73l102-17 20 119-102 18z" fill={`url(#${id}-object)`} />
+        <path d="M110 91l68-11m-63 25l69-11m-65 25l69-11" stroke="#fff" strokeOpacity=".52" strokeWidth="3" />
+        <path d="M103 78l18 111" stroke={art.detail} strokeOpacity=".52" strokeWidth="4" />
+        <circle cx="126" cy="139" r="8" fill="#fff" fillOpacity=".32" />
+      </g>}
+      {art.variant === 'runner' && <g>
+        <path d="M111 49h99l-5 143h-99z" fill={`url(#${id}-object)`} />
+        <path d="M122 50l-5 142m18-142l-5 142m18-142l-5 142m18-142l-5 142m18-142l-5 142m18-142l-5 142" stroke="#fff" strokeOpacity=".43" strokeWidth="3" />
+        <path d="M111 71h98m-99 103h96" stroke={art.detail} strokeOpacity=".32" strokeWidth="3" />
+        <path d="M109 192l-9 8m16-8l-9 8m101-8l9 8m-16-8l9 8" stroke={art.detail} strokeWidth="2" />
+      </g>}
+      {art.variant === 'clock' && <g>
+        <circle cx="160" cy="119" r="70" fill={`url(#${id}-object)`} />
+        <circle cx="160" cy="119" r="58" fill="#f5f1e7" />
+        <circle cx="160" cy="119" r="3.5" fill={art.detail} />
+        <path d="M160 119V77m0 42l29 18" stroke={art.detail} strokeWidth="5" strokeLinecap="round" />
+        <path d="M160 68v7m0 88v7m-59-59h7m105 0h7" stroke={art.detail} strokeOpacity=".65" strokeWidth="3" />
+      </g>}
+      <text x="160" y="222" textAnchor="middle" fill={art.detail} fillOpacity=".62" fontFamily="sans-serif" fontSize="8" letterSpacing="3">MORROW / SUPPLY</text>
+    </svg>
+  </div>
+}
+
 function money(amount: number, currency: StoreSettings['currency']) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 2 }).format(amount)
 }
@@ -140,7 +251,7 @@ function CustomerIdentity({ customer }: { customer?: Customer }) {
 
 function ProductIdentity({ product }: { product: Product }) {
   return <span className="flex min-w-52 items-center gap-3">
-    <img className="size-11 shrink-0 rounded-lg bg-slate-100 object-cover" src={product.image || PRODUCT_PLACEHOLDER_IMAGE} alt="" />
+    <ProductArtwork item={product} className="size-11 shrink-0 rounded-lg" alt="" />
     <span className="min-w-0"><strong className="block max-w-56 truncate font-semibold text-slate-800">{product.name}</strong><small className="mt-1 block text-xs text-slate-500">{product.sku}</small></span>
   </span>
 }
@@ -532,42 +643,46 @@ function StoreAdmin({ initialSection = 'Overview' }: { initialSection?: Section 
 
   const renderOverview = () => {
     const monthlySales = revenueByMonth.reduce((sum, item) => sum + item.revenue, 0)
-    const activeProducts = store.products.filter((item) => item.status === 'Active')
-    const healthyInventoryCount = activeProducts.filter((item) => item.stock > store.settings.lowStockThreshold).length
-    const inventoryHealth = activeProducts.length ? Math.round((healthyInventoryCount / activeProducts.length) * 100) : 0
+    const trendMaximum = Math.max(...chartData.map((item) => item.revenue), 1)
     const ordersByStatus = [
       { label: 'Needs fulfillment', count: openOrders.length, tint: 'bg-amber-500' },
       { label: 'Shipped', count: store.orders.filter((item) => item.fulfillmentStatus === 'Shipped').length, tint: 'bg-sky-600' },
       { label: 'Delivered', count: store.orders.filter((item) => item.fulfillmentStatus === 'Delivered').length, tint: 'bg-emerald-700' },
     ]
     return <>
-      <section className="mb-7 grid gap-4 xl:grid-cols-[minmax(0,1.45fr)_minmax(290px,.55fr)]">
-        <div className="relative isolate overflow-hidden rounded-[26px] border border-slate-200 bg-white px-6 py-7 shadow-[0_5px_24px_rgba(19,38,28,.035)] sm:px-8 sm:py-9">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-emerald-50 blur-3xl" />
+      <section className="mb-7 grid overflow-hidden rounded-[24px] border border-[#d8d3c8] bg-[#eae8dd] shadow-[0_12px_34px_rgba(45,40,29,.06)] xl:grid-cols-[minmax(0,1.2fr)_minmax(330px,.8fr)]">
+        <div className="relative isolate flex min-h-[280px] flex-col items-start justify-center overflow-hidden px-6 py-8 sm:px-9 sm:py-10">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full border border-[#d5d4c6] opacity-70" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-12 -top-12 size-56 rounded-full border border-[#d5d4c6] opacity-70" />
           <div className="relative">
-            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.15em] text-emerald-800"><span className="h-px w-5 bg-emerald-700" /> STORE WORKSPACE</p>
-            <h1 className="mt-4 text-3xl font-semibold leading-tight tracking-[-0.045em] text-slate-950 sm:text-[42px]">Store overview</h1>
-            <p className="mt-2.5 max-w-xl text-[15px] leading-6 text-slate-500 sm:text-base">A clear view of sales, orders, and the work that needs your attention.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-2.5">
-              <button onClick={() => productEditor()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#19392d] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#10291f]"><Plus size={17} /> Add product</button>
-              <button onClick={() => changeSection('Analytics')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50"><Download size={16} /> View reports</button>
+            <p className="inline-flex items-center gap-2 text-xs font-bold tracking-[0.16em] text-[#45634d]"><span className="size-1.5 rounded-full bg-[#55724b]" /> STORE OPERATIONS</p>
+            <h1 className="font-editorial mt-4 text-[42px] font-medium leading-[.98] tracking-[-0.04em] text-[#20251f] sm:text-[56px]">Store overview</h1>
+            <p className="mt-4 max-w-xl text-base leading-7 text-[#626960] sm:text-[17px]">Sales, orders, inventory, and the everyday work behind your storefront.</p>
+            <div className="mt-7 flex flex-wrap items-center gap-2.5">
+              <button onClick={() => productEditor()} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#203b2e] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#14291f]"><Plus size={17} /> Add product</button>
+              <button onClick={() => changeSection('Analytics')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-[#d1cdc1] bg-[#f5f2e9] px-4 text-sm font-semibold text-[#35433a] transition-colors hover:border-[#b8b2a5] hover:bg-[#fbfaf6]"><Download size={16} /> View reports</button>
             </div>
           </div>
         </div>
-        <div className="flex flex-col justify-between rounded-[26px] bg-[#19392d] p-6 text-white shadow-[0_8px_28px_rgba(25,57,45,.12)] sm:p-7">
-          <div className="flex items-center justify-between gap-3">
-            <div><p className="text-xs font-bold tracking-[0.14em] text-emerald-100/70">INVENTORY HEALTH</p><p className="mt-1.5 text-sm text-emerald-50/75">Active products above reorder level</p></div>
-            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/10 text-emerald-100"><Boxes size={20} /></span>
+        <div className="relative flex min-h-[280px] flex-col justify-between overflow-hidden bg-[#203b2e] px-6 py-7 text-[#fbfaf6] sm:px-8 sm:py-8">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full border border-white/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -right-5 -top-10 size-44 rounded-full border border-white/10" />
+          <div className="relative">
+            <p className="text-xs font-bold tracking-[0.15em] text-[#dce8c8]/75">PAID ORDER SALES · SAMPLE DATA</p>
+            <p className="font-editorial mt-3 text-[42px] font-medium leading-none tracking-[-0.04em] tabular-nums sm:text-[52px]">{money(paidRevenue, store.settings.currency)}</p>
+            <p className="mt-2 text-sm text-[#e2e8de]/75">Across {paidOrders.length} paid orders</p>
           </div>
-          <div className="mt-7">
-            <p className="flex items-baseline gap-2"><strong className="text-4xl font-semibold tracking-[-0.04em] tabular-nums">{healthyInventoryCount}</strong><span className="text-sm text-emerald-100/75">of {activeProducts.length} active products</span></p>
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-[#b8d7a4] transition-[width]" style={{ width: `${inventoryHealth}%` }} /></div>
-            <div className="mt-4 flex items-center justify-between gap-3 text-sm"><span className="text-emerald-100/75">{activeProducts.length - healthyInventoryCount} at or below reorder level</span><button onClick={() => changeSection('Inventory')} className="inline-flex shrink-0 items-center gap-1 font-semibold text-white hover:text-emerald-100">Review <ChevronRight size={15} /></button></div>
+          <div className="relative mt-8">
+            <div className="mb-3 flex items-center justify-between gap-2"><span className="text-xs font-semibold tracking-[0.05em] text-[#e2e8de]/80">MONTHLY SALES TREND</span><span className="text-xs text-[#e2e8de]/60">{chartRange}</span></div>
+            <div role="img" aria-label={`Sample revenue trend for ${chartRange}`} className="flex h-[54px] items-end gap-1.5 border-b border-white/20 pb-px">
+              {chartData.map((point, index) => <div key={point.month} title={`${point.month}: ${money(point.revenue, store.settings.currency)}`} className={`min-w-0 flex-1 rounded-t-sm ${index === chartData.length - 1 ? 'bg-[#dce8b7]' : 'bg-white/35'}`} style={{ height: `${Math.max(12, (point.revenue / trendMaximum) * 100)}%` }} />)}
+            </div>
+            <div className="mt-3 flex items-center justify-between text-xs text-[#e2e8de]/55"><span>Revenue history</span><button onClick={() => changeSection('Analytics')} className="inline-flex items-center gap-1 font-semibold text-[#e6edda] transition-colors hover:text-white">View analytics <ChevronRight size={14} /></button></div>
           </div>
         </div>
       </section>
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <MetricCard label="Gross sales" value={money(paidRevenue, store.settings.currency)} note="From paid sample orders" icon={CircleDollarSign} />
+        <MetricCard label="Avg. order value" value={money(paidOrders.length ? paidRevenue / paidOrders.length : 0, store.settings.currency)} note={`Across ${paidOrders.length} paid orders`} icon={CircleDollarSign} />
         <MetricCard label="Orders" value={store.orders.length.toLocaleString()} note={`${openOrders.length} need fulfillment`} icon={ShoppingCart} tone="blue" />
         <MetricCard label="Active products" value={store.products.filter((item) => item.status === 'Active').length.toLocaleString()} note={`${lowStockProducts.length} running low`} icon={Box} tone="amber" />
         <MetricCard label="Customers" value={store.customers.length.toLocaleString()} note="In your customer list" icon={Users} tone="violet" />
@@ -607,7 +722,7 @@ function StoreAdmin({ initialSection = 'Overview' }: { initialSection?: Section 
         <Panel title="Top sellers" description="Products that have sold the most in sample orders.">
           <div className="divide-y divide-slate-100 px-5">
             {bestSellers.slice(0, 4).map((product, index) => <div key={product.id} className="flex items-center gap-3 py-3.5">
-              <span className="w-5 text-xs font-semibold text-slate-400">{String(index + 1).padStart(2, '0')}</span><img src={product.image || PRODUCT_PLACEHOLDER_IMAGE} alt="" className="size-10 rounded-lg bg-slate-100 object-cover" />
+              <span className="w-5 text-xs font-semibold text-slate-400">{String(index + 1).padStart(2, '0')}</span><ProductArtwork item={product} className="size-10 shrink-0 rounded-lg" alt="" />
               <span className="min-w-0 flex-1"><strong className="block truncate text-sm font-semibold text-slate-800">{product.name}</strong><small className="mt-1 block text-xs text-slate-500">{product.units} sold</small></span><span className="text-sm font-semibold text-slate-700">{money(product.revenue, store.settings.currency)}</span>
             </div>)}
           </div>
@@ -664,10 +779,10 @@ function StoreAdmin({ initialSection = 'Overview' }: { initialSection?: Section 
         ? <EmptyState title={searchTerm && filteredProducts.length === 0 ? 'No matching products' : productCategoryFilter === 'All categories' ? 'No products yet' : `No products in ${productCategoryFilter}`} description={searchTerm && filteredProducts.length === 0 ? `Nothing matches “${search}”. Try a different name or clear the search.` : 'Add a product to start building your catalog.'} action={<Button variant="primary" onClick={() => productEditor()}><Plus size={16} /> Add product</Button>} />
         : productView === 'table'
           ? <Panel><ManagedTable columns={['Product', 'Category', 'Price', 'Inventory', 'Status']} rows={rows} /></Panel>
-          : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
+          : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {visibleProducts.map((product) => <article key={product.id} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_3px_14px_rgba(19,38,28,.035)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_30px_rgba(19,38,28,.09)]">
               <div className="relative aspect-[4/3] overflow-hidden bg-[#f1f3ee]">
-                <img src={localProductImage(product.image)} alt={product.name} loading="lazy" className="h-full w-full object-contain p-6 transition-transform duration-300 group-hover:scale-[1.025]" />
+                <ProductArtwork item={product} className="h-full w-full transition-transform duration-300 group-hover:scale-[1.025]" />
                 <span className="absolute left-3 top-3"><StatusBadge>{product.status}</StatusBadge></span>
                 <div className="absolute right-3 top-3 flex gap-1.5">
                   <button aria-label={`Edit ${product.name}`} onClick={() => productEditor(product)} className="grid size-9 place-items-center rounded-xl border border-white/80 bg-white/90 text-slate-700 shadow-sm backdrop-blur hover:bg-white"><FileText size={16} /></button>
